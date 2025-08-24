@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Special Surprise!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: linear-gradient(135deg, #ffe4e6, #fecdd3, #f9a8d4);
+      background-size: 300% 300%;
+      animation: gradientBG 10s ease infinite;
+      overflow: hidden;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .font-cursive { font-family: 'Pacifico', cursive; }
+    .card { transform-style: preserve-3d; transition: transform 1s; }
+    .card.is-flipped { transform: rotateY(180deg); }
+    .card-face { backface-visibility: hidden; }
+    .card-face-back { transform: rotateY(180deg); }
+    .fade-in { animation: fade-in-up 1s ease-out forwards; opacity: 0; }
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Floating hearts */
+    .floating-heart {
+      position: absolute;
+      font-size: 20px;
+      color: rgba(236, 72, 153, 0.3);
+      animation: floatUp 10s linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+    /* Typing effect */
+ /* Typing effect (multi-line safe) */
+.typing {
+  border-right: 2px solid #ec4899;
+  white-space: normal;       /* ✅ allow wrapping */
+  word-wrap: break-word;     /* ✅ break long words */
+  overflow: hidden;
+  animation: fadeIn 1s ease-out; /* simple fade-in */
+}
+
+/* Optional: if you want to keep a blinking cursor */
+.typing::after {
+  content: '|'; 
+  display: inline-block;
+  margin-left: 2px;
+  animation: blink .7s step-end infinite;
+}
+
+    @keyframes typing { from { width: 0 } to { width: 100% } }
+    @keyframes blink { 50% { border-color: transparent } }
+    /* Confetti */
+    .confetti {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      animation: fall 4s linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    
+    }
+  </style>
+</head>
+<body class="text-gray-800 flex items-center justify-center min-h-screen">
+
+  <!-- Floating Hearts -->
+  <div id="hearts"></div>
+
+  <!-- Confetti Container -->
+  <div id="confetti-container" class="absolute top-0 left-0 w-full h-full pointer-events-none"></div>
+
+  <!-- Main Content -->
+  <div id="content" class="text-center p-4 relative z-10">
+
+    <!-- Countdown Screen -->
+    <div id="countdown-screen">
+      <h1 class="text-4xl md:text-6xl font-bold text-pink-600 mb-4">Don’t open yet! 🎁</h1>
+      <p class="text-lg md:text-xl text-gray-700 mb-8">A Chotu Sa Message for my Chotu sa Baby...</p>
+      <div id="timer" class="flex justify-center space-x-6 text-pink-500 font-bold">
+        <div><div id="days" class="text-5xl">00</div><div>Days</div></div>
+        <div><div id="hours" class="text-5xl">00</div><div>Hours</div></div>
+        <div><div id="minutes" class="text-5xl">00</div><div>Minutes</div></div>
+        <div><div id="seconds" class="text-5xl">00</div><div>Seconds</div></div>
+      </div>
+    </div>
+
+    <!-- Envelope/Card Screen -->
+    <div id="envelope-screen" class="hidden cursor-pointer mt-8" onclick="openCard()">
+      <div class="relative w-64 h-48 md:w-80 md:h-56">
+        <div id="card" class="card absolute w-full h-full">
+          <!-- Front -->
+          <div class="card-face absolute w-full h-full flex flex-col items-center justify-center bg-white rounded-xl shadow-2xl border-4 border-pink-300">
+            <span class="text-5xl text-pink-400 animate-bounce">💌</span>
+            <p class="absolute bottom-4 text-lg font-semibold text-pink-500">Tap to open</p>
+          </div>
+          <!-- Back -->
+          <div class="card-face card-face-back absolute w-full h-full flex items-center justify-center bg-white rounded-xl shadow-2xl border-4 border-pink-300">
+            <p class="text-3xl font-bold text-pink-500">💖 Surprise! 💖</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message & Moments Screen -->
+    <div id="message-screen" class="hidden max-w-lg mx-auto">
+      <div id="message-content" class="bg-white p-6 rounded-2xl shadow-2xl transition transform scale-95">
+        <img id="moment-image" class="w-full aspect-square object-cover rounded-2xl mb-4 shadow-md hidden">
+        <h2 id="moment-title" class="text-2xl md:text-3xl font-bold text-pink-500 mb-2 hidden"></h2>
+        <p id="message-text" class="text-xl md:text-2xl mb-6 typing"></p>
+        <button id="next-button" onclick="nextContent()" class="bg-pink-500 text-white font-bold py-3 px-8 rounded-full hover:bg-pink-600 transition transform hover:scale-110 shadow-lg">
+          Next ➡
+        </button>
+      </div>
+    </div>
+
+    <!-- Final Screen -->
+    <div id="final-screen" class="hidden max-w-lg mx-auto">
+      <div class="bg-white p-6 md:p-8 rounded-2xl shadow-2xl fade-in">
+        <img id="final-image" src="https://placehold.co/400x400/fecdd3/db2777?text=Your+Photo+Here" class="w-48 h-48 md:w-64 md:h-64 rounded-full mx-auto mb-6 border-8 border-pink-200 shadow-lg object-cover">
+        <h2 class="font-cursive text-5xl md:text-6xl text-pink-500 mb-4">Happy Birthday! 🎂</h2>
+        <p id="final-message" class="text-lg md:text-xl text-gray-700 mb-6"></p>
+        <button onclick="restart()" class="bg-pink-500 text-white px-6 py-3 rounded-full hover:bg-pink-600">Replay 🔁</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- Customization ---
+    const birthdayDate = "August 25, 2025 00:00:00";
+    const initialMessages = [
+
+  "A cute little princess was born on this day many years ago 💕",
+  "That same princess grew up (still very much a baby) into the sweetest, kindest, most loving, caring, hardworking, and smartt girl ever 💖",
+  "And then one day, that princess met a mid-okaish guy and thought, 'hmm let’s bless this fellow a little too'... and just like that, they both fell in love ❤️",
+  "The mid-okayish guy, every time he thinks of the princess and her little nakhre, her muu phulana, his heart can’t help but smile. She’s his happiness 🌸",
+  "With Her he shares laughter, love, even tears… and countless memories that he'll cherish forever 💖",
+  "And today, all he wishes for the princess is endless Happiness, love, and success in everything she dreams of ✨",
+  "That mid okayish guy wants to say something to his Baby🌷"
+] 
+  
+
+    const moments = [
+      { image: "images/img2.jpg", title: "The Day We Met", text: "I still remember that day we met it, then I had my first House Party and it will always be the best House Party I ever attended, (special thanks Suraj MC)" },
+
+      { image: "images/img3.jpg", title: "💞", text: "I remember How our very first real talk was about your turtles and the noises they made while having sex 😅. Then slowly it turned into late night calls, video calls, and the most special bond I could ever ask for. From that day on, my world hasn’t been the same — Because I have my Baby with me now.. ❤️" },
+
+      { image: "images/img1.jpg", title: "Bangloreee!!", text: "The best 8 days, babe i was soo nervous and ecxited i made kheer for the first time which turned out so bad but you still eat the whole thing,  Now when I go to those same places without you, it feels like something’s missing. I catch myself looking around and imagining all the little moments we shared, and it just starts replaying in my head… then I get sad because I end up missing you so much 😢. Even though it was just 8 days, I got so used to having you around that now everywhere I go feels empty without you 🥺. " },
+
+      { image: "images/img4.jpg", title: "👸🏻", text:"Every picture holds so many memories, babe. Every moment with you feels like a dream, and I honestly can’t wait to meet you again. It’s the little things about you that always make me smile the way you get angry at me, the way you say 'thee fuockk,' your cute snoring, blowing air into the mic just to startle me, and of course, all our late-night chit chats. I love every single bit of it, babe. I love you ♥️. You might be 21, but you’ll always be my choti sa baby."},
+
+      { image: "images/img5.jpg", title: "Birthday Girl!!!🥳", text: "Babe, thank you for everything and for showering me with so much love. It’s your birthday baby  another year filled with fun, challenges, laughter, and endless memories waiting to be made ✨ , even though I'm sorry im not with youe with you right now, I’m with you in every moment (even if it’s virtual) 💖" }  
+    ];
+
+    const finalMessage = "Wishing you the Happiest Birthday, my LOML, my HUVU, my Little Princess, My Blossom🌷💞";
+    const finalPhotoUrl = "images/main.JPG";
+
+    // --- Logic ---
+    const countdownScreen = document.getElementById('countdown-screen');
+    const envelopeScreen = document.getElementById('envelope-screen');
+    const messageScreen = document.getElementById('message-screen');
+    const finalScreen = document.getElementById('final-screen');
+    const momentImage = document.getElementById('moment-image');
+    const momentTitle = document.getElementById('moment-title');
+    const messageText = document.getElementById('message-text');
+    const finalImage = document.getElementById('final-image');
+    const finalMessageElem = document.getElementById('final-message');
+    const card = document.getElementById('card');
+    const confettiContainer = document.getElementById('confetti-container');
+    let currentContentIndex = 0;
+
+    finalImage.src = finalPhotoUrl;
+    finalMessageElem.textContent = finalMessage;
+
+    const targetDate = new Date(birthdayDate).getTime();
+    const timerInterval = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+      if (distance <= 0) {
+        clearInterval(timerInterval);
+        countdownScreen.classList.add('hidden');
+        envelopeScreen.classList.remove('hidden');
+        envelopeScreen.classList.add('fade-in');
+        return;
+      }
+      document.getElementById('days').textContent = Math.floor(distance / (1000*60*60*24));
+      document.getElementById('hours').textContent = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+      document.getElementById('minutes').textContent = Math.floor((distance % (1000*60*60)) / (1000*60));
+      document.getElementById('seconds').textContent = Math.floor((distance % (1000*60)) / 1000);
+    }, 1000);
+
+    function openCard() {
+      card.classList.add('is-flipped');
+      setTimeout(() => {
+        envelopeScreen.classList.add('hidden');
+        messageScreen.classList.remove('hidden');
+        messageScreen.classList.add('fade-in');
+        showContent();
+      }, 1000);
+    }
+
+    function showContent() {
+      const messageContent = document.getElementById('message-content');
+      messageContent.classList.remove('scale-100'); messageContent.classList.add('scale-95');
+      setTimeout(() => {
+        if (currentContentIndex < initialMessages.length) {
+          momentImage.classList.add('hidden'); momentTitle.classList.add('hidden');
+          messageText.textContent = initialMessages[currentContentIndex];
+        } else {
+          const m = moments[currentContentIndex - initialMessages.length];
+          momentImage.src = m.image; momentTitle.textContent = m.title; messageText.textContent = m.text;
+          momentImage.classList.remove('hidden'); momentTitle.classList.remove('hidden');
+        }
+        messageContent.classList.remove('scale-95'); messageContent.classList.add('scale-100');
+      }, 300);
+    }
+
+    function nextContent() {
+      currentContentIndex++;
+      if (currentContentIndex < initialMessages.length + moments.length) {
+        showContent();
+      } else {
+        messageScreen.classList.add('hidden'); finalScreen.classList.remove('hidden'); launchConfetti();
+      }
+    }
+
+    function launchConfetti() {
+      for (let i = 0; i < 80; i++) {
+        const c = document.createElement('div');
+        c.classList.add('confetti');
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.top = '-10px';
+        c.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 50%)`;
+        c.style.animationDuration = 3 + Math.random()*2 + 's';
+        confettiContainer.appendChild(c);
+        setTimeout(() => c.remove(), 5000);
+      }
+    }
+
+    function restart() { location.reload(); }
+
+    // Floating hearts background
+    const hearts = document.getElementById("hearts");
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.classList.add("floating-heart");
+      heart.innerText = "❤";
+      heart.style.left = Math.random()*100 + "vw";
+      heart.style.fontSize = 15 + Math.random()*20 + "px";
+      heart.style.animationDuration = 5 + Math.random()*5 + "s";
+      hearts.appendChild(heart);
+      setTimeout(() => heart.remove(), 10000);
+    }, 800);
+  </script>
+</body>
+</html>
